@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Bài 1 - Ajax JSON</title>
+</head>
+<body>
+<h1>Bài 1: Gửi/Nhận JSON qua Fetch API</h1>
+<p>Mở Console (F12) để xem kết quả.</p>
+
+<script>
+    // Gửi yêu cầu GET đến Servlet
+    var url = "http://localhost:8080/your_project/json-data"; // Thay your_project bằng tên project của bạn
+
+    fetch(url, { method: "GET" })
+        .then(resp => {
+            if (!resp.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return resp.json(); // Chuyển phản hồi thành Object/Array JSON
+        })
+        .then(json => {
+            console.log("Dữ liệu JSON nhận được (Object):", json);
+
+            // Xuất các thuộc tính ra console
+            console.log("Mã NV:", json.manv);
+            console.log("Họ tên:", json.hoTen);
+            console.log("Giới tính:", json.gioiTinh);
+            console.log("Lương:", json.luong);
+        })
+        .catch(error => {
+            console.error("Lỗi khi fetch dữ liệu:", error);
+        });
+</script>
+</body>
+</html>

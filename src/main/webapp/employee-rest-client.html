@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8"> [cite: 274]
+    <title>Employee Management - REST Consumer</title> [cite: 275]
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .form-controls input { margin-bottom: 10px; padding: 8px; width: 250px; display: block;}
+        .actions button { padding: 10px 15px; margin-right: 10px; cursor: pointer; }
+        table { border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
+        th { background-color: #f0f0f0; }
+    </style>
+</head>
+<body>
+<h1>Quản Lý Nhân Viên (REST Client)</h1>
+
+<div class="form-controls">
+    <input id="id" placeholder="Mã NV?" readonly><br> [cite: 281]
+    <input id="name" placeholder="Họ tên?"><br> [cite: 282]
+
+    <input type="radio" id="male" name="gender" checked> Nam (Male) [cite: 283]
+    <input type="radio" id="female" name="gender"> Nữ (Female)<br> [cite: 284]
+
+    <input id="salary" placeholder="Lương?"><br> [cite: 285]
+</div>
+
+<hr> [cite: 280]
+
+<div class="actions">
+    <button onclick="ctrl.create()">Create</button> [cite: 287]
+    <button onclick="ctrl.update()">Update</button> [cite: 288]
+    <button onclick="ctrl.delete()">Delete</button> [cite: 289]
+    <button onclick="ctrl.reset()">Reset</button> [cite: 290]
+</div>
+
+<hr>
+
+<table border="1" style="width: 100%">
+    <thead>
+    <tr> [cite: 293]
+        <th>Mã NV (Id)</th> [cite: 294]
+        <th>Họ tên (Name)</th> [cite: 301]
+        <th>Giới tính (Gender)</th> [cite: 301]
+        <th>Lương (Salary)</th> [cite: 301]
+        <th></th>
+    </tr>
+    </thead>
+    <tbody id="list"></tbody> [cite: 302]
+</table>
+
+<script> [cite: 304]
+        const URL_BASE = "http://localhost:8080/your_project/employees"; // Thay your_project bằng tên project
+
+        var ctrl = { [cite: 306]
+            // Hiển thị đối tượng nhân viên lên form [cite: 307]
+            setForm(employee) {
+                document.getElementById("id").value = employee.id; [cite: 330]
+                document.getElementById("name").value = employee.name; [cite: 331]
+                document.getElementById("salary").value = employee.salary; [cite: 332]
+
+                if (employee.gender) { [cite: 333]
+                    document.getElementById("male").checked = true; [cite: 334]
+                } else {
+                    document.getElementById("female").checked = true; [cite: 336]
+                }
+            },
+
+            // Tạo đối tượng JSON từ form [cite: 308]
+            getForm() {
+                return { [cite: 339]
+                    id: document.getElementById("id").value, [cite: 345]
+                    name: document.getElementById("name").value, [cite: 346]
+                    gender: document.getElementById("male").checked, [cite: 347]
+                    salary: parseFloat(document.getElementById("salary").value) [cite: 349]
+                };
+            },
+
+            // Đổ mảng nhân viên lên bảng [cite: 310]
+            fillToTable(employees) {
+                var rows = []; [cite: 351]
+                employees.forEach(e => { [cite: 352]
+                    var row = `
+                        <tr>
+                            <td>${e.id}</td> [cite: 356]
+                            <td>${e.name}</td> [cite: 357]
+                            <td>${e.gender ? 'Male' : 'Female'}</td> [cite: 358]
+                            <td>${e.salary}</td> [cite: 359]
+                            <td><a href="javascript:ctrl.edit('${e.id}')">Edit</a></td> [cite: 360]
+                        </tr>
+                    `;
+                    rows.push(row); [cite: 361]
+                });
+                document.getElementById("list").innerHTML = rows.join(''); [cite: 362]
+            },
+
+            // Lấy tất cả nhân viên từ REST API [cite: 312]
+            loadAll() {
+                var url = URL_BASE; [cite: 364]
+                fetch(url, { method: "GET" }) [cite: 365]
+                    .then(resp => resp.json())
+                    .then(employees => {
+                        this.fillToTable(employees); [cite: 367]
+                    });
+            },
+
+            // Gửi yêu cầu tạo nhân viên mới (POST) [cite: 314]
+            create() {
+                var data = this.getForm(); [cite: 369]
+                var url = URL_BASE; [cite: 370]
+
+                fetch(url, {
+                    method: "POST", [cite: 372]
+                    headers: { "Content-Type": "application/json" }, [cite: 373]
+                    body: JSON.stringify(data) [cite: 374]
+                })
+                .then(resp => resp.json())
+                .then(json => {
+                    this.loadAll(); [cite: 377]
+                    this.reset(); [cite: 378]
+                });
+            },
+
+            // Gửi yêu cầu cập nhật nhân viên (PUT) [cite: 316]
+            update() {
+                var data = this.getForm(); [cite: 380]
+                var url = `${URL_BASE}/${data.id}`; [cite: 381]
+
+                fetch(url, {
+                    method: "PUT", [cite: 382]
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data) [cite: 383]
+                })
+                .then(resp => resp.json())
+                .then(json => {
+                    this.loadAll(); [cite: 386]
+                });
+            },
+
+            // Gửi yêu cầu xóa nhân viên (DELETE) [cite: 318]
+            delete() {
+                var id = document.getElementById("id").value; [cite: 393]
+                if (!id) return;
+
+                var url = `${URL_BASE}/${id}`; [cite: 394]
+                fetch(url, { method: "DELETE" }) [cite: 395]
+                    .then(resp => resp.json())
+                    .then(json => {
+                        this.loadAll(); [cite: 397]
+                        this.reset(); [cite: 397]
+                    });
+            },
+
+            // Xóa trắng form [cite: 320]
+            reset() {
+                var employee = { id: "", name: "", salary: 0, gender: true }; [cite: 399]
+                this.setForm(employee); [cite: 400]
+            },
+
+            // Lấy nhân viên theo mã và hiển thị lên form [cite: 324]
+            edit(id) {
+                var url = `${URL_BASE}/${id}`; [cite: 402]
+                fetch(url, { method: "GET" }) [cite: 403]
+                    .then(resp => resp.json())
+                    .then(employee => {
+                        this.setForm(employee); [cite: 405]
+                    });
+            }
+        };
+
+        // Tải dữ liệu khi trang vừa load [cite: 325]
+        ctrl.loadAll();
+</script>
+</body>
+</html>

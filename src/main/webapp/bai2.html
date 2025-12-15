@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Bài 2 - Ajax File Upload</title>
+</head>
+<body>
+<h1>Bài 2: Upload File với Fetch API (Ajax)</h1>
+
+<form id="uploadForm">
+    <label for="fileInput">Chọn File:</label>
+    <input type="file" id="fileInput" name="file"><br><br>
+    <button type="button" onclick="uploadFile()">Upload</button>
+</form>
+
+<p>Mở Console (F12) để xem kết quả JSON trả về.</p>
+
+<script>
+    function uploadFile() {
+        const fileInput = document.getElementById('fileInput');
+        const file = fileInput.files[0];
+
+        if (!file) {
+            alert("Vui lòng chọn một file.");
+            return;
+        }
+
+        // 1. Tạo đối tượng FormData
+        const formData = new FormData();
+        formData.append('file', file); // 'file' phải khớp với tên Part trong Servlet
+
+        const url = "http://localhost:8080/your_project/upload-file";
+
+        // 2. Gửi yêu cầu POST với FormData
+        fetch(url, {
+            method: 'POST',
+            body: formData // Fetch API tự động thiết lập Content-Type: multipart/form-data
+        })
+        .then(resp => {
+            if (!resp.ok) {
+                throw new Error('Upload thất bại: ' + resp.statusText);
+            }
+            return resp.json();
+        })
+        .then(json => {
+            console.log("Upload Thành công. Thông tin file:", json);
+            alert(`File ${json.name} (${json.size} bytes) đã được upload!`);
+        })
+        .catch(error => {
+            console.error("Lỗi Upload:", error);
+            alert("Đã xảy ra lỗi trong quá trình upload.");
+        });
+    }
+</script>
+</body>
+</html>
